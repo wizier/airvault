@@ -125,6 +125,7 @@ func (h *Handler) Router() *echo.Echo {
 	device.POST("/erase", h.eraseDevice)
 	device.GET("/battery", h.getDeviceBattery)
 	device.GET("/hardware", h.getHardware)
+	device.GET("/storage", h.getStorageUsage)
 	device.GET("/wallpaper", h.getWallpaper)
 	device.GET("/apps", h.listApps)
 	device.POST("/apps/install", h.installApp, echoMiddleware.BodyLimit(maxIPABytes))

@@ -34,6 +34,11 @@ func (d *Diagnostics) IORegistry[T any](ctx context.Context, name string) (T, er
 	return d.exchange[T](ctx, map[string]any{"Request": "IORegistry", "EntryName": name})
 }
 
+// IORegistryClass returns the first entry of the class.
+func (d *Diagnostics) IORegistryClass[T any](ctx context.Context, class string) (T, error) {
+	return d.exchange[T](ctx, map[string]any{"Request": "IORegistry", "EntryClass": class})
+}
+
 func (d *Diagnostics) exchange[T any](ctx context.Context, request map[string]any) (T, error) {
 	var reply struct {
 		Status      string `plist:"Status"`

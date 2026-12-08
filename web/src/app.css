@@ -106,6 +106,26 @@
   }
 }
 
+/* iPhone Storage's own colors whatever AirVault's theme: Apple's system red,
+   yellow, gray, gray 3 and gray 5. */
+@layer utilities {
+  .storage-apps {
+    background-color: light-dark(#ff383c, #ff4245);
+  }
+  .storage-photos {
+    background-color: light-dark(#ffcc00, #ffd600);
+  }
+  .storage-ios {
+    background-color: #8e8e93;
+  }
+  .storage-other {
+    background-color: light-dark(#c7c7cc, #48484a);
+  }
+  .storage-free {
+    background-color: light-dark(#e5e5ea, #2c2c2e);
+  }
+}
+
 /* One height for every device so tiles line up; the model's aspect gives the
    width, and everything else is a fraction of it. Phone proportions follow
    daisyUI's mockup-phone. */

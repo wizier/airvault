@@ -4,7 +4,15 @@
 import { errMsg, isOffline } from './api/client';
 import { listApps } from './api/apps';
 import { deleteDeviceBackups, deleteSnapshots, listRestorePoints, type RestorePoint } from './api/backups';
-import { eraseDevice, getDeviceBattery, getHardwareInfo, listDevices, unpairDevice, type Device } from './api/devices';
+import {
+  eraseDevice,
+  getDeviceBattery,
+  getHardwareInfo,
+  getStorageUsage,
+  listDevices,
+  unpairDevice,
+  type Device,
+} from './api/devices';
 import { getPairState } from './api/pairing';
 import { getStatus } from './api/system';
 import type { ErrorTextKey } from './error-text';
@@ -144,6 +152,8 @@ export const deviceAppsResources = new KeyedResources(listApps);
 // A live hardware snapshot per device; read on demand (Refresh re-reads). Keyed
 // by udid so switching devices swaps to a fresh Resource, never stale identity.
 export const hardwareResources = new KeyedResources(getHardwareInfo);
+// Loaded apart from the snapshot: the phone counts it for seconds.
+export const storageResources = new KeyedResources(getStorageUsage);
 // Charge status is client-owned live telemetry, kept per-udid outside the
 // wholesale-replaced device list so a list refresh never clobbers a fresh poll.
 export const batteryResources = new KeyedResources(getDeviceBattery);

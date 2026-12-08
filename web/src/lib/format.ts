@@ -40,17 +40,23 @@ export function formatDate(unixSec?: number): string {
   });
 }
 
-export function formatBytes(n?: number): string {
+/** Base 1000 matches the sizes iPhone Settings shows. */
+export function formatBytes(n?: number, base: 1000 | 1024 = 1024): string {
   if (!n || n <= 0) return '—';
   const units = ['B', 'KB', 'MB', 'GB', 'TB', 'PB'];
   let v = n;
   let i = 0;
-  while (v >= 1024 && i < units.length - 1) {
-    v /= 1024;
+  while (v >= base && i < units.length - 1) {
+    v /= base;
     i += 1;
   }
   const digits = v < 10 && i > 0 ? 1 : 0;
   return `${v.toFixed(digits)} ${units[i]}`;
+}
+
+/** A disk as Apple sells it, in decimal units: 512 GB, 1 TB. */
+export function formatDiskCapacity(n: number): string {
+  return n >= 1e12 ? `${Math.round(n / 1e12)} TB` : `${Math.round(n / 1e9)} GB`;
 }
 
 export function fileFacts(f: { size?: number; modified?: number }): string {

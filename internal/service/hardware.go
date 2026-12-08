@@ -31,10 +31,9 @@ type HardwareInfo struct {
 	// not be read, never "off".
 	FindMyEnabled *bool `json:"findMyEnabled,omitempty"`
 
+	DiskTotalCapacity uint64 `json:"diskTotalCapacity,omitempty"` // whole disk, bytes
 	DiskDataCapacity  uint64 `json:"diskDataCapacity,omitempty"`  // data partition, bytes
 	DiskDataAvailable uint64 `json:"diskDataAvailable,omitempty"` // free on data partition
-	DiskPhotos        uint64 `json:"diskPhotos,omitempty"`        // photo library, bytes
-	DiskMedia         uint64 `json:"diskMedia,omitempty"`         // media cache, bytes
 
 	BatteryHealthPct      uint64 `json:"batteryHealthPct,omitempty"` // reported health %, or capacity-based estimate
 	BatteryCycles         uint64 `json:"batteryCycles,omitempty"`
@@ -44,7 +43,22 @@ type HardwareInfo struct {
 	BatteryAmperageMa     int64  `json:"batteryAmperageMa,omitempty"`  // negative = discharging
 	BatteryTemperature    int64  `json:"batteryTemperature,omitempty"` // centi-°C as reported
 	BatterySerial         string `json:"batterySerial,omitempty"`
+	ChargerWatts          uint64 `json:"chargerWatts,omitempty"` // adapter's rating
+	ChargerWireless       bool   `json:"chargerWireless,omitempty"`
+
+	// Extremes over the pack's whole life.
+	BatteryLifetimeMaxTemp       int64  `json:"batteryLifetimeMaxTemp,omitempty"` // centi-°C
+	BatteryLifetimeMinTemp       int64  `json:"batteryLifetimeMinTemp,omitempty"` // centi-°C
+	BatteryLifetimeAvgTemp       int64  `json:"batteryLifetimeAvgTemp,omitempty"` // centi-°C
+	BatteryMaxChargeCurrentMa    uint64 `json:"batteryMaxChargeCurrentMa,omitempty"`
+	BatteryMaxDischargeCurrentMa uint64 `json:"batteryMaxDischargeCurrentMa,omitempty"`
+	BatteryMaxPackVoltageMv      uint64 `json:"batteryMaxPackVoltageMv,omitempty"`
+	BatteryMinPackVoltageMv      uint64 `json:"batteryMinPackVoltageMv,omitempty"`
+	BatteryOperatingHours        uint64 `json:"batteryOperatingHours,omitempty"`
 }
+
+// StorageUsage is served apart from HardwareInfo: the phone counts it for seconds.
+type StorageUsage = engine.StorageUsage
 
 type SIM struct {
 	Slot    string `json:"slot,omitempty"` // "Primary"/"Secondary", set only on dual-SIM
@@ -64,12 +78,32 @@ func (s *Service) HardwareInfo(ctx context.Context, udid string) (HardwareInfo, 
 	return hardwareInfo(report), nil
 }
 
+func (s *Service) StorageUsage(ctx context.Context, udid string) (StorageUsage, error) {
+	if err := s.reachableDevice(ctx, udid); err != nil {
+		return StorageUsage{}, err
+	}
+	usage, err := s.engine.StorageUsage(ctx, engine.DeviceID(udid))
+	if err != nil {
+		slog.WarnContext(ctx, "storage usage: engine", "udid", udid, "error", err)
+		return StorageUsage{}, newEngineActionError(domain.CodeHardwareQueryFailed, err)
+	}
+	return usage, nil
+}
+
 func hardwareInfo(report engine.HardwareReport) HardwareInfo {
 	l, d, b := report.Lockdown, report.DiskUsage, report.Battery
+	life := b.Lifetime
 
 	// AmountDataAvailable is the honest free figure (what Settings shows);
 	// TotalDataAvailable counts purgeable space as free — fall back if absent.
 	dataAvail := cmp.Or(d.AmountDataAvailable, d.TotalDataAvailable)
+
+	// Nothing says the relay clears the adapter on unplugging, so it counts
+	// only while something is connected.
+	var charger engine.AdapterDetails
+	if b.ExternalConnected {
+		charger = b.Adapter
+	}
 
 	return HardwareInfo{
 		FindMyEnabled: report.FindMy,
@@ -85,10 +119,9 @@ func hardwareInfo(report engine.HardwareReport) HardwareInfo {
 		BuildVersion:  l.BuildVersion,
 		TimeZone:      l.TimeZone,
 
+		DiskTotalCapacity: d.TotalDiskCapacity,
 		DiskDataCapacity:  d.TotalDataCapacity,
 		DiskDataAvailable: dataAvail,
-		DiskPhotos:        d.PhotoUsage,
-		DiskMedia:         d.MediaCacheUsage,
 
 		BatteryHealthPct:      batteryHealthPercent(b),
 		BatteryCycles:         uint64(max(b.CycleCount, 0)),
@@ -98,6 +131,30 @@ func hardwareInfo(report engine.HardwareReport) HardwareInfo {
 		BatteryAmperageMa:     b.InstantAmperage,
 		BatteryTemperature:    b.Temperature,
 		BatterySerial:         b.Serial,
+		ChargerWatts:          uint64(max(charger.Watts, 0)),
+		ChargerWireless:       bool(charger.IsWireless),
+
+		BatteryLifetimeMaxTemp:       lifetimeCentiCelsius(life.MaximumTemperature),
+		BatteryLifetimeMinTemp:       lifetimeCentiCelsius(life.MinimumTemperature),
+		BatteryLifetimeAvgTemp:       lifetimeCentiCelsius(life.AverageTemperature),
+		BatteryMaxChargeCurrentMa:    uint64(max(life.MaximumChargeCurrent, 0)),
+		BatteryMaxDischargeCurrentMa: uint64(max(life.MaximumDischargeCurrent, -life.MaximumDischargeCurrent)),
+		BatteryMaxPackVoltageMv:      uint64(max(life.MaximumPackVoltage, 0)),
+		BatteryMinPackVoltageMv:      uint64(max(life.MinimumPackVoltage, 0)),
+		BatteryOperatingHours:        uint64(max(life.TotalOperatingTime, 0)),
+	}
+}
+
+// LifetimeData temperatures come in whole, tenth or hundredth degrees, by key
+// and by model, with no unit given: the scale is judged by size.
+func lifetimeCentiCelsius(raw int64) int64 {
+	switch magnitude := max(raw, -raw); {
+	case magnitude >= 1000:
+		return raw
+	case magnitude >= 100:
+		return raw * 10
+	default:
+		return raw * 100
 	}
 }
 

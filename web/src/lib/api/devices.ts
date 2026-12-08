@@ -118,8 +118,8 @@ export interface HardwareInfo {
   timeZone?: string;
   diskDataCapacity?: number;
   diskDataAvailable?: number;
-  diskPhotos?: number;
-  diskMedia?: number;
+  /** Whole disk, decimal bytes as sold. */
+  diskTotalCapacity?: number;
   batteryHealthPct?: number;
   batteryCycles?: number;
   batteryDesignCapacity?: number;
@@ -129,6 +129,25 @@ export interface HardwareInfo {
   /** Centi-degrees Celsius, e.g. 3012 = 30.12 °C. */
   batteryTemperature?: number;
   batterySerial?: string;
+  /** The adapter's rating, present only while something is connected. */
+  chargerWatts?: number;
+  chargerWireless?: boolean;
+  /** Extremes over the pack's whole life; temperatures in centi-degrees Celsius. */
+  batteryLifetimeMaxTemp?: number;
+  batteryLifetimeMinTemp?: number;
+  batteryLifetimeAvgTemp?: number;
+  batteryMaxChargeCurrentMa?: number;
+  batteryMaxDischargeCurrentMa?: number;
+  batteryMaxPackVoltageMv?: number;
+  batteryMinPackVoltageMv?: number;
+  batteryOperatingHours?: number;
+}
+
+/** Counted by the phone on request, which takes seconds. */
+export interface StorageUsage {
+  photos?: number;
+  /** User apps with their data. */
+  apps?: number;
 }
 
 export async function listDevices(signal?: AbortSignal): Promise<Device[]> {
@@ -185,6 +204,10 @@ export async function eraseDevice(udid: string): Promise<void> {
 
 export function getHardwareInfo(udid: string, signal?: AbortSignal): Promise<HardwareInfo> {
   return request<HardwareInfo>(`${devicePath(udid)}/hardware`, { signal });
+}
+
+export function getStorageUsage(udid: string, signal?: AbortSignal): Promise<StorageUsage> {
+  return request<StorageUsage>(`${devicePath(udid)}/storage`, { signal });
 }
 
 export function getDeviceBattery(udid: string, signal?: AbortSignal): Promise<BatteryState> {

@@ -10,6 +10,7 @@ import {
   patchDevice,
   restorePointsStore,
   statusStore,
+  storageResources,
 } from './stores.svelte';
 
 /** statusStore.running is the single source of truth: seeded by GET /status,
@@ -99,6 +100,7 @@ function resyncAll(): void {
   void devicesStore.refresh();
   restorePointsStore.invalidate();
   deviceAppsResources.invalidateActive();
+  storageResources.invalidateActive();
 }
 
 // The service's stage events land right after; these match its start states.
@@ -235,7 +237,10 @@ class EventsClient {
       refreshDevices();
     });
     on<UdidEvent>(es, 'backup.unlocked', () => restorePointsStore.invalidate());
-    on<UdidEvent>(es, 'app.catalog', (d) => deviceAppsResources.invalidate(d.udid));
+    on<UdidEvent>(es, 'app.catalog', (d) => {
+      deviceAppsResources.invalidate(d.udid);
+      storageResources.invalidate(d.udid);
+    });
 
     on<UdidEvent>(es, 'pair.changed', () => refreshPairState());
     on<PairTrustEvent>(es, 'pair.trust', (d) => {
