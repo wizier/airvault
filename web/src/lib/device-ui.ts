@@ -419,6 +419,19 @@ export function deviceNoun(productType?: string): string {
   return isTablet(productType) ? 'iPad' : 'iPhone';
 }
 
+/** Mirrors the server rule: a backup from a strictly newer iOS is refused. */
+export function newerIOS(a?: string, b?: string): boolean {
+  if (!a || !b) return false;
+  const av = a.split('.').map(Number);
+  const bv = b.split('.').map(Number);
+  for (let i = 0; i < Math.max(av.length, bv.length); i++) {
+    const x = av[i] || 0;
+    const y = bv[i] || 0;
+    if (x !== y) return x > y;
+  }
+  return false;
+}
+
 /** iPadOS only split from iOS in 13 — older iPads still report plain iOS. */
 export function osName(productType?: string, version?: string): string {
   return isTablet(productType) && Number.parseInt(version ?? '', 10) >= 13 ? 'iPadOS' : 'iOS';

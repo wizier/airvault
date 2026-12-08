@@ -6,7 +6,7 @@
   import { downloadBackup, snapshotsReclaimable, type RestorePoint } from '../api/backups';
   import { errMsg } from '../api/client';
   import type { Device } from '../api/devices';
-  import { blockedReason, deviceNoun } from '../device-ui';
+  import { blockedReason, deviceNoun, newerIOS, osName } from '../device-ui';
   import { liveRun } from '../events.svelte';
   import { deleteRestorePoints, restorePointsOf, restorePointsStore } from '../stores.svelte';
   import { formatBytes, formatDateTime, formatDuration, relativeTime } from '../format';
@@ -38,6 +38,18 @@
   const isRunning = $derived(live !== null);
   const restoreBlocked = $derived(blockedReason(device, live));
   const noun = $derived(deviceNoun(device.productType));
+  const os = $derived(osName(device.productType, device.iosVersion));
+
+  function versionCell(point: RestorePoint): { cls: string; title?: string } {
+    const current = device.iosVersion;
+    if (newerIOS(point.iosVersion, current)) {
+      return { cls: 'text-error', title: `Newer than ${os} ${current} on the ${noun}: update it to restore` };
+    }
+    if (newerIOS(current, point.iosVersion)) {
+      return { cls: 'text-base-content/60', title: `The ${noun} now runs ${os} ${current}` };
+    }
+    return { cls: point.iosVersion && current ? '' : 'text-base-content/60' };
+  }
   // Checkboxes appear only in selection mode; leaving it drops the selection.
   let selecting = $state(false);
   const selected = new SvelteSet<string>();
@@ -165,6 +177,7 @@
               </th>
             {/if}
             <th>Created</th>
+            <th>{os}</th>
             <th class="hidden sm:table-cell">Duration</th>
             <th>Size</th>
             <th class="w-0"></th>
@@ -172,6 +185,7 @@
         </thead>
         <tbody>
           {#each pagePoints as point (point.snapshotId)}
+            {@const version = versionCell(point)}
             <tr class="hover:bg-base-200/60">
               {#if selecting}
                 <td>
@@ -195,6 +209,7 @@
                   </span>
                 {/if}
               </td>
+              <td class={`tabular-nums ${version.cls}`} title={version.title}>{point.iosVersion ?? '—'}</td>
               <td class="hidden text-base-content/60 sm:table-cell">{formatDuration(point.started, point.created)}</td>
               <td class="font-mono text-xs text-base-content/60">
                 <div>{formatBytes(point.sizeBytes)}</div>

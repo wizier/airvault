@@ -4,7 +4,7 @@
   // where they can be corrected.
   import { startRestore, type RestorePoint } from '../api/backups';
   import type { Device } from '../api/devices';
-  import { deviceNoun } from '../device-ui';
+  import { deviceNoun, newerIOS } from '../device-ui';
   import { formatBytes, formatDateTime, relativeTime, shortUdid } from '../format';
   import { hardwareResources, restorePointsStore } from '../stores.svelte';
   import { Submit } from '../submit.svelte';
@@ -86,19 +86,6 @@
     crossDevice && sel !== null && capacityBytes !== undefined && sel.sizeBytes > capacityBytes,
   );
   const versionBlocked = $derived(sel !== null && newerIOS(sel.iosVersion, device.iosVersion));
-
-  // Mirrors the server rule: a backup from a strictly newer iOS is refused.
-  function newerIOS(a?: string, b?: string): boolean {
-    if (!a || !b) return false;
-    const av = a.split('.').map(Number);
-    const bv = b.split('.').map(Number);
-    for (let i = 0; i < Math.max(av.length, bv.length); i++) {
-      const x = av[i] || 0;
-      const y = bv[i] || 0;
-      if (x !== y) return x > y;
-    }
-    return false;
-  }
 
   function backupLabel(s: RestorePoint): string {
     const parts = [
