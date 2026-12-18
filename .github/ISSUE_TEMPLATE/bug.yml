@@ -1,0 +1,48 @@
+name: Bug report
+description: Something doesn't work as it should
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected and what happened instead.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: AirVault version
+      description: Shown at the bottom of the web UI.
+      placeholder: v0.7.2
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Device
+      placeholder: iPhone 17 Pro, iOS 27.2
+    validations:
+      required: true
+  - type: input
+    id: host
+    attributes:
+      label: Host
+      placeholder: Unraid, Synology DSM, Debian with Docker
+  - type: dropdown
+    id: connection
+    attributes:
+      label: Connection
+      options:
+        - Wi-Fi
+        - USB
+        - Both
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: |
+        `docker logs airvault` around the problem. For pairing and Wi-Fi problems,
+        restart with `AIRVAULT_MUX_LOG_LEVEL=debug` first. The log prints the
+        sign-in token: remove it before posting.
+      render: text

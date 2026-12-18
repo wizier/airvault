@@ -12,7 +12,7 @@
     <a href="https://github.com/wizier/airvault/issues"><strong>Issues</strong></a>
   </p>
   <p>
-    <a href="https://github.com/wizier/airvault/tags"><img src="https://img.shields.io/github/v/tag/wizier/airvault?label=version&color=f45f3a" alt="Latest version" /></a>
+    <a href="https://github.com/wizier/airvault/releases"><img src="https://img.shields.io/github/v/release/wizier/airvault?label=release&color=f45f3a" alt="Latest release" /></a>
     <a href="LICENSE"><img src="https://img.shields.io/github/license/wizier/airvault?color=f45f3a" alt="License" /></a>
   </p>
   <br />
