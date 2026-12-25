@@ -11,6 +11,11 @@ import (
 // StartWatch follows the muxer: its presence drives device state and kicks
 // the metadata refresh.
 func (s *Service) StartWatch(ctx context.Context) {
+	// Once is enough: netmuxd opens the port only when it starts.
+	if engine.WiFiDiscoveryBlocked() {
+		s.live.wifiBlocked = true
+		slog.Warn("another service on this host holds the mDNS port (UDP 5353), Wi-Fi devices won't be found: turn off its mDNS and restart AirVault")
+	}
 	s.wg.Go(func() { s.runAutoBackupTrigger(ctx, s.fireAutoBackup) })
 	s.wg.Go(func() { s.runAutoVerifyTrigger(ctx) })
 	// The refresh worker owns every metadata pass, so lockdown discovers never

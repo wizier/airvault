@@ -45,6 +45,11 @@
         <p class="mt-1 font-mono text-xs opacity-75">{muxer.error}</p>
       {/if}
     </Alert>
+  {:else if muxer?.wifiBlocked}
+    <Alert tone="warning" title="Wi-Fi devices can't be found">
+      Another service on this server holds the mDNS port (UDP 5353), so only USB works. Turn off mDNS
+      in that service, then restart AirVault.
+    </Alert>
   {/if}
 
   {#if showOffline}

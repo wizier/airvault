@@ -35,12 +35,13 @@ type connectionTransition struct {
 }
 
 // MuxerStatus is what netmuxd last proved: whether it answers, the devices
-// it sees and, when it does not, why.
+// it sees and, when it does not, why. WiFiBlocked: it cannot find Wi-Fi devices.
 type MuxerStatus struct {
-	Up    bool   `json:"up"`
-	USB   int    `json:"usb"`
-	WiFi  int    `json:"wifi"`
-	Error string `json:"error,omitempty"`
+	Up          bool   `json:"up"`
+	USB         int    `json:"usb"`
+	WiFi        int    `json:"wifi"`
+	WiFiBlocked bool   `json:"wifiBlocked,omitempty"`
+	Error       string `json:"error,omitempty"`
 }
 
 // The mutex is separate from Service.runMu so presence callbacks never share a
@@ -52,6 +53,8 @@ type deviceRuntimeStore struct {
 	changed chan struct{}
 	muxer   MuxerStatus
 	checked bool // the muxer has been checked at least once
+
+	wifiBlocked bool // set before the watch starts, then only read
 }
 
 func newDeviceRuntimeStore() *deviceRuntimeStore {
@@ -134,7 +137,7 @@ func (s *deviceRuntimeStore) muxerStatus() MuxerStatus {
 // applyMuxer records a muxer check; flipped means Up changed, as it does at
 // the first check.
 func (s *deviceRuntimeStore) applyMuxer(state engine.PresenceState) (status MuxerStatus, changed, flipped bool) {
-	next := MuxerStatus{Up: state.MuxUp}
+	next := MuxerStatus{Up: state.MuxUp, WiFiBlocked: s.wifiBlocked}
 	for _, device := range state.Devices {
 		switch device.Connection {
 		case engine.ConnectionUSB:
