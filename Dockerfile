@@ -1,7 +1,7 @@
 # netmuxd ships a prebuilt binary; the digest pins this exact tag. The image is
 # built for linux/amd64 only, so no other release is fetched.
-ARG NETMUXD_TAG=v0.4.3
-ARG NETMUXD_SHA256=85b6598284fc639f2a282584461d05e2090b79bdf3ec949d2a5e5d3dc655dde4
+ARG NETMUXD_TAG=v0.4.4
+ARG NETMUXD_SHA256=1ee72c2fa39b2d92d0c0691765bddbdc8c926b15d1284025a99214aacfe69da8
 
 FROM node:24-slim AS web
 WORKDIR /web
