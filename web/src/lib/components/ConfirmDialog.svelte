@@ -36,12 +36,13 @@
     children: Snippet;
   } = $props();
 
-  let modal: Modal;
+  let modal: Modal | undefined;
   // The failure fallback is fixed for the dialog's life.
   const submit = new Submit(untrack(() => failureCode));
 
   async function confirm() {
-    if (await submit.run(onconfirm)) modal.close();
+    // What was confirmed may have ended first and taken the dialog with it.
+    if (await submit.run(onconfirm)) modal?.close();
   }
 </script>
 
@@ -49,7 +50,7 @@
   {@render children()}
   <ErrorLine error={submit.failure} className="mt-3" />
   {#snippet actions()}
-    <button type="button" class="btn btn-ghost" disabled={submit.busy} onclick={() => modal.close()}>{cancelLabel}</button>
+    <button type="button" class="btn btn-ghost" disabled={submit.busy} onclick={() => modal?.close()}>{cancelLabel}</button>
     <button type="button" class={`btn ${confirmClass}`} disabled={submit.busy || confirmDisabled} onclick={confirm}>
       {#if submit.busy}
         <span class="loading loading-spinner loading-xs"></span> {busyLabel}

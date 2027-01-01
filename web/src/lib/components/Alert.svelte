@@ -1,6 +1,6 @@
 <script lang="ts">
   // With a title the content is its dimmed detail line; without one, the
-  // content is the message itself.
+  // content is the message itself. Only the icon takes the tone's color.
   import type { Snippet } from 'svelte';
   import Icon from './Icon.svelte';
   import type { IconName } from './icons';
@@ -24,15 +24,15 @@
   } = $props();
 
   const toneClass: Record<AlertTone, string> = {
-    info: 'alert-info',
-    success: 'alert-success',
-    warning: 'alert-warning',
-    error: 'alert-error',
+    info: 'text-info',
+    success: 'text-success',
+    warning: 'text-warning',
+    error: 'text-error',
   };
 </script>
 
-<div role={tone === 'success' ? 'status' : 'alert'} class={`alert alert-soft ${toneClass[tone]} ${cls}`}>
-  <Icon name={icon} size={18} />
+<div role={tone === 'success' ? 'status' : 'alert'} class={`alert border-transparent bg-base-200 ${cls}`}>
+  <Icon name={icon} size={18} class={toneClass[tone]} />
   <div>
     {#if title}
       <p class="font-medium">{title}</p>

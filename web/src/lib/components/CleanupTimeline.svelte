@@ -23,13 +23,13 @@
 </script>
 
 <div class="flex flex-col gap-1.5 rounded-box bg-base-200 px-4 py-3">
-  <div class="flex justify-between text-[11px] text-base-content/50">
+  <div class="flex justify-between text-xs text-base-content/60">
     <span>{day(oldest)}</span>
     <span>{day(latest)}</span>
   </div>
   <div class="relative mx-1.5 h-5" role="img" aria-label={`${staying.length} backups stay, ${removed.length} are removed`}>
     {#each removed as point (point.snapshotId)}
-      <span class="absolute top-1/2 h-2 w-px -translate-x-1/2 -translate-y-1/2 bg-base-content/25" style:left={left(point)}></span>
+      <span class="absolute top-1/2 h-2 w-px -translate-x-1/2 -translate-y-1/2 bg-base-content/50" style:left={left(point)}></span>
     {/each}
     {#each staying as point (point.snapshotId)}
       <span
@@ -38,8 +38,8 @@
       ></span>
     {/each}
   </div>
-  <div class="flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-base-content/60">
+  <div class="flex flex-wrap gap-x-4 gap-y-1 text-xs text-base-content/60">
     <span class="flex items-center gap-1.5"><span class="h-3 w-0.5 rounded-full bg-primary"></span>stays</span>
-    <span class="flex items-center gap-1.5"><span class="h-2 w-px bg-base-content/40"></span>removed</span>
+    <span class="flex items-center gap-1.5"><span class="h-2 w-px bg-base-content/50"></span>removed</span>
   </div>
 </div>

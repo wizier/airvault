@@ -4,7 +4,7 @@
 </script>
 
 {#if value === null}
-  <progress class={`progress progress-primary ${cls}`} aria-label={label}></progress>
+  <progress class={`progress block bg-base-300 progress-primary ${cls}`} aria-label={label}></progress>
 {:else}
-  <progress class={`progress progress-primary ${cls}`} aria-label={label} {value} max="100"></progress>
+  <progress class={`progress block bg-base-300 progress-primary ${cls}`} aria-label={label} {value} max="100"></progress>
 {/if}
