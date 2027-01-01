@@ -6,7 +6,7 @@
   import { errMsg } from '../api/client';
   import type { Device } from '../api/devices';
   import { now } from '../clock';
-  import { deviceNoun, osName } from '../device-ui';
+  import { deviceNoun, deviceScreen, osName } from '../device-ui';
   import { errorText, type ErrorTextKey } from '../error-text';
   import { liveRun } from '../events.svelte';
   import { formatBytes, formatDateTime, relativeTime } from '../format';
@@ -15,6 +15,8 @@
   import CancelRun from './CancelRun.svelte';
   import DeviceFrame from './DeviceFrame.svelte';
   import ErrorLine from './ErrorLine.svelte';
+  import Icon from './Icon.svelte';
+  import type { IconName } from './icons';
 
   let { device, onrestore }: {
     device: Device;
@@ -58,18 +60,17 @@
           ? 'None usable'
           : 'Never',
   );
-  const detail = $derived(
-    live
-      ? runDetail(live, noun)
-      : [
-          latest?.sizeBytes && formatBytes(latest.sizeBytes),
-          latest?.iosVersion && `${osName(device.productType, latest.iosVersion)} ${latest.iosVersion}`,
-          latest && (latest.encrypted ? 'Encrypted' : 'Not encrypted'),
-          verifiedAt && `Verified ${relativeTime(verifiedAt, $now)}`,
-        ]
-          .filter(Boolean)
-          .join(' · '),
-  );
+  // Apart from one another by room alone, so they wrap anywhere without a loose separator.
+  const facts = $derived.by((): { icon?: IconName; text: string }[] => {
+    if (live) return runDetail(live, noun).map((text) => ({ text }));
+    if (!latest) return [];
+    return [
+      { text: latest.sizeBytes ? formatBytes(latest.sizeBytes) : '' },
+      { text: latest.iosVersion ? `${osName(device.productType, latest.iosVersion)} ${latest.iosVersion}` : '' },
+      latest.encrypted ? { icon: 'lock' as const, text: 'Encrypted' } : { icon: 'unlocked' as const, text: 'Not encrypted' },
+      { icon: 'shield' as const, text: verifiedAt ? `Verified ${relativeTime(verifiedAt, $now)}` : '' },
+    ].filter((fact) => fact.text);
+  });
 
   const damaged = $derived(points.filter((point) => point.damage).length);
   const failure = $derived(lastBackupFailure(device, live));
@@ -83,7 +84,7 @@
       actionError,
       !live && restore && errorText(restore, 'restore_failed'),
       !live && !restore && verify && errorText(verify, 'verify_failed'),
-      failure && `Last attempt: ${failure}`,
+      failure && `Last attempt failed. ${failure}`,
       damaged > 0 &&
         (damaged === points.length
           ? 'No restore point is intact, so the next backup will be a full one; delete the damaged ones to free their space'
@@ -93,45 +94,51 @@
 </script>
 
 {#snippet statement()}
-  <p class="text-lg font-medium sm:text-xl">{title}</p>
-  <p class="mt-1 text-5xl leading-none font-semibold tracking-tighter tabular-nums sm:text-8xl">{headline}</p>
-  <p class="mt-4 max-w-52 text-sm font-medium tabular-nums sm:mt-5 sm:max-w-md sm:text-base">{detail}</p>
+  <p class="text-lg font-medium @xl:text-xl">{title}</p>
+  <p class="mt-1 text-[clamp(2.25rem,12.5cqi,3rem)] leading-none font-semibold tracking-tighter tabular-nums @xl:text-6xl @3xl:text-8xl">{headline}</p>
+  <ul class="mt-4 flex flex-wrap gap-x-4 gap-y-1 text-sm font-medium tabular-nums @xl:mt-5 @xl:text-base">
+    {#each facts as { icon, text } (text)}
+      <li class="flex items-center gap-1.5">{#if icon}<Icon name={icon} size={16} stroke={2} class="shrink-0" />{/if}{text}</li>
+    {/each}
+  </ul>
 {/snippet}
 
 {#snippet button(label: string, cls: string, disabled: boolean, hint: string, busy: boolean, onclick: () => void)}
-  <button type="button" class={`btn px-3 disabled:opacity-50 sm:px-5 ${cls}`} disabled={disabled || starting !== null} title={hint} {onclick}>
+  <button type="button" class={`btn px-3 disabled:opacity-50 @xl:px-5 ${cls}`} disabled={disabled || starting !== null} title={hint} {onclick}>
     {#if busy}<span class="loading loading-spinner loading-xs"></span>{/if}{label}
   </button>
 {/snippet}
 
-<section class="relative h-80 overflow-hidden rounded-[2rem] bg-base-100" title={live ? undefined : formatDateTime(backedUp)}>
-  <div class="absolute inset-0 p-6 sm:p-9">{@render statement()}</div>
+<!-- Sized by its own width, which the sidebar takes from. The words keep clear of the device on the right. -->
+<section class="@container relative h-80 overflow-hidden rounded-[2rem] bg-base-100" title={live ? undefined : formatDateTime(backedUp)}>
+  <div class="absolute inset-0 p-6 pr-32 @xl:p-9 @xl:pr-60 @3xl:pr-88">{@render statement()}</div>
   <!-- The same words in the fill's own ink, cut where the color ends. -->
   <div
-    class="absolute inset-0 bg-primary p-6 text-primary-content transition-[clip-path] duration-700 ease-out motion-reduce:transition-none sm:p-9"
+    class="absolute inset-0 bg-primary p-6 pr-32 text-primary-content transition-[clip-path] duration-700 ease-out motion-reduce:transition-none @xl:p-9 @xl:pr-60 @3xl:pr-88"
     style:clip-path={`inset(0 ${100 - filled}% 0 0)`}
     aria-hidden="true"
   >
     {@render statement()}
   </div>
 
-  <div class="absolute top-6 right-6 [--hero-phone:11rem] sm:top-9 sm:right-12 sm:[--hero-phone:22rem]">
+  <!-- As high as an iPhone where it fits; an iPad, wider, gives up height instead. -->
+  <div class="absolute top-6 right-6 [--hero-height:11rem] [--hero-width:5.5rem] @xl:top-9 @xl:right-12 @xl:[--hero-height:22rem] @xl:[--hero-width:11rem] @3xl:[--hero-width:18rem]">
     <DeviceFrame
       udid={device.udid}
       productType={device.productType}
       connection={device.connection}
       lockScreen={device.lockScreen}
-      height="var(--hero-phone)"
+      height={`min(var(--hero-height), var(--hero-width) / ${deviceScreen(device.productType).ratio})`}
     />
   </div>
 
-  <div class="absolute inset-x-6 bottom-6 flex flex-wrap gap-1.5 sm:inset-x-9 sm:gap-2 sm:bottom-9">
+  <div class="absolute inset-x-6 bottom-6 flex flex-wrap gap-1.5 @xl:inset-x-9 @xl:bottom-9 @xl:gap-2">
     {#if live}
       <CancelRun run={live} />
     {:else}
       <!-- A device that is gone can be neither backed up nor restored. -->
       {#if !device.orphaned}
-        {@render button('Back up now', 'btn-neutral', !device.paired, !device.paired ? `Pair the ${noun} over USB first` : blocked ? 'The device is offline — the backup starts as soon as it comes back' : 'Update the stored backup (incremental)', starting === 'backup', () => start('backup', 'backup_start_failed'))}
+        {@render button('Back up now', 'btn-neutral', !device.paired, !device.paired ? `Pair the ${noun} over USB first` : blocked ? 'The device is offline. The backup starts as soon as it comes back' : 'Update the stored backup (incremental)', starting === 'backup', () => start('backup', 'backup_start_failed'))}
         {#if hasRestoreSource}
           {@render button('Restore…', 'border-transparent disabled:bg-base-200 disabled:text-base-content', !!blocked, blocked ?? `Put a stored backup onto this ${noun}`, false, onrestore)}
         {/if}

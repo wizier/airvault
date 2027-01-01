@@ -1,4 +1,16 @@
+<script lang="ts" module>
+  export type Task = 'backup' | 'cleanup' | 'verify';
+
+  export const TASKS: Record<Task, string> = {
+    backup: 'Automatic backup',
+    cleanup: 'Cleanup',
+    verify: 'Integrity check',
+  };
+</script>
+
 <script lang="ts">
+  // One automatic task's settings. The server saves all three as one, so the
+  // other two go back as they were.
   import { untrack } from 'svelte';
   import {
     AUTO_BACKUP_PRESETS,
@@ -17,11 +29,10 @@
   import AutomaticTask from './AutomaticTask.svelte';
   import CleanupTask from './CleanupTask.svelte';
   import ErrorLine from './ErrorLine.svelte';
-  import Icon from './Icon.svelte';
   import Modal from './Modal.svelte';
   import ScheduleFields, { scheduleForm, scheduleSettings, windowInvalid } from './ScheduleFields.svelte';
 
-  let { device, onclose }: { device: Device; onclose: () => void } = $props();
+  let { device, task, onclose }: { device: Device; task: Task; onclose: () => void } = $props();
 
   const noun = $derived(deviceNoun(device.productType));
 
@@ -32,7 +43,8 @@
   let backup = $state(scheduleForm<AutoBackupDays>(autoBackup, { everyDays: 1, start: '19:00', end: '23:00' }));
   let verify = $state(scheduleForm<AutoVerifyDays>(autoVerify, { everyDays: 7, start: '02:00', end: '06:00' }));
 
-  const plan = new CleanupPlan(udid, cleanup);
+  // It previews only the cleanup being edited: no other task's Save removes backups.
+  const plan = new CleanupPlan(udid, cleanup, untrack(() => task) === 'cleanup');
 
   const submit = new Submit('automatic_tasks_save_failed');
 
@@ -78,58 +90,59 @@
   }
 </script>
 
-<Modal bind:this={modal} title={`Automatic tasks of ${name}`} size="medium" locked={busy} {onclose}>
-  <div class="-mx-1 flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-1 py-3 outline-none">
-    <AutomaticTask
-      title="Back up automatically"
-      hint={paired
-        ? `Starts when you unlock the ${noun} at home on Wi-Fi. iOS asks for the passcode each time.`
-        : `Pair the ${noun} over USB first`}
-      bind:on={backup.on}
-      disabled={busy || !paired}
-    >
-      <ScheduleFields
-        presets={AUTO_BACKUP_PRESETS}
-        labels={AUTO_BACKUP_EVERY}
-        bind:form={backup}
-        timeZone={autoBackup?.timeZone}
+<Modal bind:this={modal} title={TASKS[task]} subtitle={name} size="medium" locked={busy} {onclose}>
+  <div class="-mx-1 min-h-0 flex-1 overflow-y-auto px-1 pt-5">
+    {#if task === 'backup'}
+      <AutomaticTask
+        title="Back up automatically"
+        hint={paired
+          ? `Starts when you unlock the ${noun} at home on Wi-Fi. iOS asks for the passcode each time.`
+          : `Pair the ${noun} over USB first`}
+        bind:on={backup.on}
         disabled={busy || !paired}
-      />
-    </AutomaticTask>
-
-    <CleanupTask {plan} {noun} disabled={busy} />
-
-    <AutomaticTask
-      title="Check integrity automatically"
-      hint={`Doesn't need the ${noun}. While it runs, this ${noun} can't back up, restore or download.`}
-      bind:on={verify.on}
-      disabled={busy}
-    >
-      <ScheduleFields
-        presets={AUTO_VERIFY_PRESETS}
-        labels={AUTO_VERIFY_EVERY}
-        bind:form={verify}
-        timeZone={autoVerify?.timeZone}
+      >
+        <ScheduleFields
+          presets={AUTO_BACKUP_PRESETS}
+          labels={AUTO_BACKUP_EVERY}
+          bind:form={backup}
+          timeZone={autoBackup?.timeZone}
+          disabled={busy || !paired}
+        />
+      </AutomaticTask>
+    {:else if task === 'cleanup'}
+      <CleanupTask {plan} {noun} disabled={busy} />
+    {:else}
+      <AutomaticTask
+        title="Check integrity automatically"
+        hint={`Doesn't need the ${noun}. While it runs, this ${noun} can't back up, restore or download.`}
+        bind:on={verify.on}
         disabled={busy}
-      />
-    </AutomaticTask>
+      >
+        <ScheduleFields
+          presets={AUTO_VERIFY_PRESETS}
+          labels={AUTO_VERIFY_EVERY}
+          bind:form={verify}
+          timeZone={autoVerify?.timeZone}
+          disabled={busy}
+        />
+      </AutomaticTask>
+    {/if}
   </div>
 
-  <ErrorLine error={submit.failure ?? deleteError} className="mt-1 shrink-0" />
+  <ErrorLine error={submit.failure ?? deleteError} className="mt-3 shrink-0" />
 
   {#snippet actions()}
     <button type="button" class="btn btn-ghost" disabled={busy} onclick={() => modal.close()}>Cancel</button>
     <button
       type="button"
       class={`btn ${plan.removing.length > 0 ? 'btn-error' : 'btn-primary'}`}
-      disabled={busy || (plan.on && (plan.loading || !plan.ready) && !plan.error)}
+      disabled={busy || plan.pending}
       onclick={save}
     >
       {#if busy}
         <span class="loading loading-spinner loading-xs"></span>
         {deleting ? 'Removing…' : 'Saving…'}
       {:else}
-        <Icon name="clock" size={15} />
         {plan.removing.length > 0 ? `Save and remove ${plan.removing.length}` : 'Save'}
       {/if}
     </button>

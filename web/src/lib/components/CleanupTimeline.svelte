@@ -22,7 +22,7 @@
   }
 </script>
 
-<div class="flex flex-col gap-1.5 rounded-box bg-base-200 px-4 py-3">
+<div class="flex flex-col gap-1.5">
   <div class="flex justify-between text-xs text-base-content/60">
     <span>{day(oldest)}</span>
     <span>{day(latest)}</span>

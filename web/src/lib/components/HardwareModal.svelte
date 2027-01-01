@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { Device } from '../api/devices';
+  import { osName } from '../device-ui';
   import { batteryRows, identityRows, lifetimeRows, type HardwareRow } from '../hardware-rows';
   import { hardwareResources, storageResources } from '../stores.svelte';
   import Icon from './Icon.svelte';
@@ -9,11 +10,14 @@
 
   const reachable = $derived(device.connection !== 'offline');
   const res = $derived(hardwareResources.for(device.udid));
+  const system = $derived<HardwareRow[]>(
+    device.iosVersion ? [{ label: 'System', value: `${osName(device.productType, device.iosVersion)} ${device.iosVersion}` }] : [],
+  );
   const groups = $derived(
     [
       { title: 'Battery', rows: res.data ? batteryRows(res.data) : [] },
       { title: 'Battery lifetime', rows: res.data ? lifetimeRows(res.data) : [] },
-      { title: 'Identity', rows: [{ label: 'UDID', value: device.udid, mono: true }, ...(res.data ? identityRows(res.data) : [])] },
+      { title: 'Identity', rows: [...system, { label: 'UDID', value: device.udid, mono: true }, ...(res.data ? identityRows(res.data) : [])] },
     ].filter((group) => group.rows.length > 0),
   );
 

@@ -36,15 +36,14 @@ export function stageUi(stage: RunStage | undefined, kind: RunKind = 'backup'): 
   return (stage && STAGE_LABELS[stage]) || RUN_COPY[kind].busy;
 }
 
-/** The line under a live run's stage: what the device waits for, else what moved so far. */
-export function runDetail(run: RunningProgress, noun: string): string {
-  if (run.kind !== 'restore' && run.stage === 'waiting_for_device') return `Wake the ${noun} or connect it over USB`;
+/** What goes under a live run's stage: what the device waits for, else what moved so far. */
+export function runDetail(run: RunningProgress, noun: string): string[] {
+  if (run.kind !== 'restore' && run.stage === 'waiting_for_device') return [`Wake the ${noun} or connect it over USB`];
   if (run.kind !== 'restore' && run.stage === 'preparing') {
-    return `Enter the passcode on the ${noun} ${run.auto ? 'within a minute' : 'to continue'}`;
+    return [`Enter the passcode on the ${noun} ${run.auto ? 'within a minute' : 'to continue'}`];
   }
-  return [run.transferred > 0 && `${formatBytes(run.transferred)} ${RUN_COPY[run.kind].counted}`, formatSpeed(run.speed)]
-    .filter(Boolean)
-    .join(' · ');
+  return [run.transferred > 0 ? `${formatBytes(run.transferred)} ${RUN_COPY[run.kind].counted}` : '', formatSpeed(run.speed)]
+    .filter(Boolean);
 }
 
 interface RunCopy {

@@ -28,7 +28,7 @@
   aria-current={selected ? 'page' : undefined}
   class={`flex h-21 shrink-0 items-center gap-4 rounded-box px-4 transition-colors ${selected ? 'bg-base-100' : 'hover:bg-base-100/60'}`}
 >
-  <span class="flex w-11 shrink-0 justify-center">
+  <span class="flex w-12 shrink-0 justify-center">
     <DeviceFrame
       udid={device.udid}
       productType={device.productType}

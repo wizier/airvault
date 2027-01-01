@@ -28,13 +28,13 @@ export function batteryUi(
 
   if (b.charging) {
     icon = 'batteryCharging';
-    cls = 'text-base-content/60';
+    cls = '';
   } else if (level >= 70) {
     icon = 'batteryFull';
-    cls = 'text-base-content/60';
+    cls = '';
   } else if (level >= 40) {
     icon = 'batteryMedium';
-    cls = 'text-base-content/60';
+    cls = '';
   } else if (level >= 10) {
     icon = 'batteryLow';
     cls = 'text-warning';

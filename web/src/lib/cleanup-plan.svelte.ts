@@ -19,6 +19,7 @@ export class CleanupPlan {
   freed = $state.raw<Promise<number>>();
 
   #udid: string;
+  #preview: boolean;
   listed = $derived.by(() => restorePointsOf(this.#udid));
   // Listed points only: the list may have moved on since the plan. None once a
   // plan fails: the last one was for other settings, and nothing previews it.
@@ -28,13 +29,16 @@ export class CleanupPlan {
     return this.listed.filter((point) => planned.has(point.snapshotId)).map((point) => point.snapshotId);
   });
 
-  constructor(udid: string, saved: CleanupSettings | undefined) {
+  /** Without a preview it only carries the saved settings, and removes nothing. */
+  constructor(udid: string, saved: CleanupSettings | undefined, preview: boolean) {
     this.#udid = udid;
+    this.#preview = preview;
     if (saved) {
       this.on = saved.enabled;
       this.keepDays = saved.keepDays;
       this.thin = saved.thin;
     }
+    if (!preview) return;
 
     $effect(() => {
       if (!this.on) return;
@@ -63,6 +67,11 @@ export class CleanupPlan {
   /** A first plan has loaded. */
   get ready(): boolean {
     return this.#planned !== null;
+  }
+
+  /** What the settings remove is not known yet. */
+  get pending(): boolean {
+    return this.#preview && this.on && (this.loading || !this.ready) && !this.error;
   }
 
   get settings(): CleanupSettings {

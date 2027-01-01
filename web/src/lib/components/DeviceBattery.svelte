@@ -27,7 +27,7 @@
 </script>
 
 {#if battery && online}
-  <span class={`flex items-center gap-1.5 tabular-nums ${battery.cls}`} title={battery.title}>
+  <span class={`flex shrink-0 items-center gap-1.5 tabular-nums ${battery.cls}`} title={battery.title}>
     <Icon name={battery.icon} size={15} stroke={2} />
     {battery.label}
   </span>

@@ -45,12 +45,14 @@
 
 <style>
   /* The model's aspect gives the width, and everything else is a fraction of it. Phone proportions follow
-     daisyUI's mockup-phone. */
+     daisyUI's mockup-phone. The aspect is the screen's: the edge around it is as wide on every side, so the
+     body is a little wider than the aspect alone would make it, and the wallpaper fits uncropped. */
   .device-frame {
     --frame-ratio: 0.472; /* portrait screen aspect; every model overrides it */
-    --frame-width: calc(var(--frame-height) * var(--frame-ratio));
+    --frame-edge: 0.024; /* rim and bezel, as a part of the width */
+    --frame-width: calc(var(--frame-height) * var(--frame-ratio) / (1 - 2 * var(--frame-edge) * (1 - var(--frame-ratio))));
     --frame-rim: calc(var(--frame-width) * 0.011);
-    --frame-bezel: calc(var(--frame-width) * 0.013);
+    --frame-bezel: calc(var(--frame-width) * var(--frame-edge) - var(--frame-rim));
     --frame-radius: calc(var(--frame-width) * 0.141);
     --frame-screen-radius: calc(var(--frame-width) * 0.117);
 
@@ -68,7 +70,7 @@
 
   /* Uniform bezel (the iPad Air/Pro 5.8% of body width) and near-square corners. */
   .device-frame[data-form='tablet'] {
-    --frame-bezel: calc(var(--frame-width) * 0.047);
+    --frame-edge: 0.058;
     --frame-radius: calc(var(--frame-width) * 0.053);
     --frame-screen-radius: calc(var(--frame-width) * 0.02);
   }

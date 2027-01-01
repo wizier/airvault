@@ -32,12 +32,12 @@
   }
 </script>
 
-<div class="grid grid-cols-4 gap-2 sm:gap-3">
+<div class="grid grid-cols-2 gap-2 min-[22rem]:grid-cols-4 sm:gap-3">
   {#each TOOLS as tool (tool.id)}
     {@const blocked = toolBlocked(tool)}
     <button
       type="button"
-      class="flex h-24 cursor-pointer flex-col justify-between rounded-box bg-base-100 p-3.5 text-left text-[0.8125rem] font-medium sm:p-4 transition-colors enabled:hover:bg-base-300 disabled:cursor-not-allowed disabled:text-base-content/35 sm:text-base"
+      class="flex h-24 cursor-pointer flex-col justify-between rounded-box bg-base-100 p-3 text-left text-[0.8125rem] font-medium sm:p-4 transition-colors enabled:hover:bg-base-300 disabled:cursor-not-allowed disabled:text-base-content/35 sm:text-base"
       disabled={blocked !== null}
       onclick={() => (open = tool.id)}
       title={blocked ?? tool.hint}
@@ -57,11 +57,11 @@
 {:else if open === 'files'}
   <FileBrowser
     source={mediaFiles}
-    title={`Files — ${device.name}`}
+    title={`Files on ${device.name}`}
     subtitle="Photos, videos and files on the device (DCIM, Recordings, …)"
     rootLabel="Files"
     {onclose}
   />
 {:else if open === 'media'}
-  <Gallery source={deviceGallerySource(device.udid)} title={`Media — ${device.name}`} {onclose} />
+  <Gallery source={deviceGallerySource(device.udid)} title={`Media on ${device.name}`} {onclose} />
 {/if}

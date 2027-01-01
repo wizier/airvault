@@ -95,6 +95,31 @@ html {
   --fontsize: 0.8125rem;
 }
 
+/* A switch is round, unlike a checkbox, and filled while on. */
+.toggle {
+  --radius-selector: 2rem;
+}
+.toggle:checked {
+  background-color: var(--color-base-content);
+  color: var(--color-base-100);
+}
+
+/* On a phone a select opens the system's picker, and a long value ends before
+   the arrow: Chrome's own, which daisyUI turns on, runs it under. */
+@media (pointer: coarse) {
+  .select {
+    appearance: none;
+  }
+
+  /* Safari zooms into smaller text on focus and stays there; daisyUI sees to
+     inputs only. */
+  @supports (-webkit-touch-callout: none) {
+    .select {
+      font-size: 1rem;
+    }
+  }
+}
+
 /* An outline is a hairline. */
 .btn-outline:not(:hover) {
   border-color: var(--color-base-300);
