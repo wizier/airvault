@@ -1,20 +1,24 @@
 <script lang="ts">
+  import type { Snippet } from 'svelte';
   import { push } from 'svelte-spa-router';
   import type { Device } from '../api/devices';
   import { logout } from '../api/session';
   import { devicesStore, statusStore } from '../stores.svelte';
   import Alert from './Alert.svelte';
+  import BackupDisk from './BackupDisk.svelte';
   import DeviceItem from './DeviceItem.svelte';
   import Icon from './Icon.svelte';
   import ThemeToggle from './ThemeToggle.svelte';
 
-  let { devices, selected, offline, onpair }: {
+  let { devices, selected, offline, onpair, empty }: {
     devices: Device[];
     /** The UDID of the one open. */
     selected?: string;
     /** The server can't be reached; the page keeps retrying. */
     offline: boolean;
     onpair: () => void;
+    /** What shows without devices on a phone, where no page is beside the list. */
+    empty: Snippet;
   } = $props();
 
   const phones = $derived(devices.filter((device) => !device.orphaned));
@@ -40,27 +44,36 @@
       <Icon name="restore" size={22} stroke={2} class="text-primary" />
       AirVault
     </a>
-    <ThemeToggle />
+    <div class="flex">
+      <button type="button" class="btn btn-circle btn-ghost" title="Pair device" aria-label="Pair device" onclick={onpair}>
+        <Icon name="plus" size={20} />
+      </button>
+      <ThemeToggle />
+    </div>
   </div>
 
-  <nav class="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto px-3" aria-label="Devices">
-    {#each phones as device (device.udid)}
-      <DeviceItem {device} selected={device.udid === selected} />
-    {:else}
-      {#if !devicesStore.ready && !devicesStore.error}
-        {#each [1, 2] as item (item)}<div class="h-21 shrink-0 skeleton rounded-box" aria-hidden="true"></div>{/each}
-      {/if}
-    {/each}
-    <button type="button" class="btn mt-2 justify-start gap-3 px-4 btn-ghost" onclick={onpair}>
-      <Icon name="plus" size={18} /> Pair device
-    </button>
-    {#if orphans.length > 0}
-      <h2 class="mt-6 mb-1 px-4 text-sm text-base-content/60">Backups without a device</h2>
-      {#each orphans as device (device.udid)}
+  <div class="flex min-h-0 flex-1 flex-col overflow-y-auto px-3">
+    <nav class="flex flex-col gap-1" aria-label="Devices">
+      {#each phones as device (device.udid)}
         <DeviceItem {device} selected={device.udid === selected} />
       {/each}
+      {#if orphans.length > 0}
+        <h2 class="mt-6 mb-1 px-4 text-sm text-base-content/60">Backups without a device</h2>
+        {#each orphans as device (device.udid)}
+          <DeviceItem {device} selected={device.udid === selected} />
+        {/each}
+      {/if}
+    </nav>
+    {#if devices.length === 0}
+      {#if devicesStore.ready || devicesStore.error}
+        <div class="flex flex-1 lg:hidden">{@render empty()}</div>
+      {:else}
+        {#each [1, 2] as item (item)}<div class="mb-1 h-21 shrink-0 skeleton rounded-box" aria-hidden="true"></div>{/each}
+      {/if}
     {/if}
-  </nav>
+    <!-- At the bottom while there is room, after the devices once they scroll. -->
+    {#if devicesStore.ready}<div class="mt-auto pt-8 pb-3"><BackupDisk {devices} /></div>{/if}
+  </div>
 
   {#if muxer && !muxer.up}
     <Alert tone="warning" title="USB/Wi-Fi is unavailable" class="mx-3 mb-2 bg-base-100 text-sm">

@@ -10,10 +10,11 @@ import {
   type Device,
 } from './api/devices';
 import { getPairState } from './api/pairing';
-import { getStatus } from './api/system';
+import { getBackupDisk, getStatus } from './api/system';
 import { KeyedResources, Resource } from './resource.svelte';
 
 export const statusStore = new Resource(getStatus);
+export const backupDiskStore = new Resource(getBackupDisk);
 export const devicesStore = new Resource(listDevices);
 export const restorePointsStore = new Resource(listRestorePoints);
 export const deviceAppsResources = new KeyedResources(listApps);

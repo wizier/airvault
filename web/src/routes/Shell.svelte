@@ -43,33 +43,39 @@
   const pair = () => (pairOpen = true);
 </script>
 
+{#snippet empty()}
+  {#if loadError}
+    <EmptyState icon="alert" tone="danger" title="Could not load devices" message={loadError}>
+      <button type="button" class="btn btn-neutral" onclick={() => devicesStore.refresh()}>Retry</button>
+    </EmptyState>
+  {:else if devicesStore.ready}
+    <EmptyState
+      icon="phone"
+      title="Pair your first device"
+      message="Connect an iPhone or iPad to this server over USB once. After that it backs up over Wi-Fi."
+    >
+      <button type="button" class="btn btn-primary" onclick={pair}>Pair device</button>
+    </EmptyState>
+  {:else}
+    <EmptyState
+      icon="offline"
+      title="AirVault can't be reached"
+      message="This page recovers on its own once the server is back."
+    />
+  {/if}
+{/snippet}
+
 <div class="lg:grid lg:grid-cols-[21rem_minmax(0,1fr)]">
   {#if wide.current || !asked}
-    <Sidebar {devices} selected={device?.udid} {offline} onpair={pair} />
+    <Sidebar {devices} selected={device?.udid} {offline} onpair={pair} {empty} />
   {/if}
   {#if wide.current || asked}
     <main class="mx-auto flex min-h-dvh w-full max-w-5xl flex-col px-4 pb-8 sm:px-8">
       {#if device}
         <!-- Each device gets a fresh page: no selection or error carries over. -->
         {#key device.udid}<DevicePage {device} {offline} />{/key}
-      {:else if loadError}
-        <EmptyState icon="alert" tone="danger" title="Could not load devices" message={loadError}>
-          <button type="button" class="btn btn-neutral" onclick={() => devicesStore.refresh()}>Retry</button>
-        </EmptyState>
-      {:else if devicesStore.ready}
-        <EmptyState
-          icon="phone"
-          title="Pair your first device"
-          message="Connect an iPhone or iPad to this server over USB once. After that it backs up over Wi-Fi."
-        >
-          <button type="button" class="btn btn-primary" onclick={pair}>Pair device</button>
-        </EmptyState>
-      {:else if devicesStore.offline}
-        <EmptyState
-          icon="offline"
-          title="AirVault can't be reached"
-          message="This page recovers on its own once the server is back."
-        />
+      {:else if devicesStore.ready || devicesStore.error}
+        {@render empty()}
       {:else}
         <!-- The page's own shape: its header, the backup, the tools. -->
         <div class="h-24 shrink-0"></div>

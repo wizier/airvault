@@ -381,3 +381,14 @@ func listedIDs(t *testing.T, store *Store, source string) []string {
 	}
 	return ids
 }
+
+func TestSpaceIsPartOfTheVolume(t *testing.T) {
+	store, _ := newTestStore(t)
+	free, total, err := store.Space()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if free == 0 || free > total {
+		t.Errorf("space = %d free of %d", free, total)
+	}
+}

@@ -16,6 +16,16 @@ export interface Status {
   running: RunningProgress[];
 }
 
+/** The volume the backups are on, in bytes. */
+export interface BackupDisk {
+  free: number;
+  total: number;
+}
+
+export function getBackupDisk(signal?: AbortSignal): Promise<BackupDisk> {
+  return request<BackupDisk>('/backup-disk', { signal });
+}
+
 export function getStatus(signal?: AbortSignal): Promise<Status> {
   return request<Status>('/status', { signal });
 }

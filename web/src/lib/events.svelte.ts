@@ -3,6 +3,7 @@ import type { Connection } from './api/devices';
 import type { TrustStatus } from './api/pairing';
 import type { MuxerStatus } from './api/system';
 import {
+  backupDiskStore,
   deviceAppsResources,
   devicesStore,
   dropDevice,
@@ -84,6 +85,7 @@ function debounced(refresh: () => void, ms = 250): () => void {
 
 const refreshDevices = debounced(() => void devicesStore.refresh());
 const refreshStatus = debounced(() => void statusStore.refresh());
+const refreshBackupDisk = debounced(() => backupDiskStore.invalidate());
 
 // /api/pair/state costs real lockdown traffic, so it refreshes only while the
 // pairing modal is mounted; a mount fetches anyway, so nothing is missed.
@@ -99,6 +101,7 @@ function resyncAll(): void {
   void statusStore.refresh();
   void devicesStore.refresh();
   restorePointsStore.invalidate();
+  backupDiskStore.invalidate();
   deviceAppsResources.invalidateActive();
   storageResources.invalidateActive();
 }
@@ -134,6 +137,7 @@ function runFinished(
   }
   refreshDevices();
   refreshStatus();
+  refreshBackupDisk();
 }
 
 class EventsClient {
@@ -235,6 +239,7 @@ class EventsClient {
     on<UdidEvent>(es, 'backup.catalog', () => {
       restorePointsStore.invalidate();
       refreshDevices();
+      refreshBackupDisk();
     });
     on<UdidEvent>(es, 'backup.unlocked', () => restorePointsStore.invalidate());
     on<UdidEvent>(es, 'app.catalog', (d) => {

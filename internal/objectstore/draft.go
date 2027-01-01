@@ -70,7 +70,10 @@ func (s *Store) BeginSnapshot(source, snapshotID string, base *Snapshot) (*Draft
 func (d *Draft) Source() string { return d.source }
 
 // FreeSpace is what the store's volume has left for new objects.
-func (d *Draft) FreeSpace() (uint64, error) { return d.store.freeSpace() }
+func (d *Draft) FreeSpace() (uint64, error) {
+	free, _, err := d.store.Space()
+	return free, err
+}
 
 func (d *Draft) Err() error {
 	d.mu.Lock()
