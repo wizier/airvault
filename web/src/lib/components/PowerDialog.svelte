@@ -18,8 +18,8 @@
     await powerDevice(device.udid, action);
     ondone(
       restart
-        ? `Restarting — the ${noun} drops offline and comes back in a couple of minutes`
-        : 'Shutting down — plug it into power or a computer to turn it back on',
+        ? `Restarting. The ${noun} drops offline and comes back in a couple of minutes`
+        : 'Shutting down. Plug it into power or a computer to turn it back on',
     );
   }
 </script>
@@ -36,7 +36,7 @@
 >
   <p class="py-3 text-sm text-base-content/70">
     {#if restart}
-      The {noun} reboots immediately and drops offline for a couple of minutes. Unsaved state in open apps may be lost —
+      The {noun} reboots immediately and drops offline for a couple of minutes. Unsaved state in open apps may be lost,
       exactly like holding the power button.
     {:else}
       The {noun} powers off and stays offline until it's turned back on by hand (or plugged into power). Remote backups

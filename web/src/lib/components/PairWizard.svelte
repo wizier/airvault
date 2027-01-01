@@ -124,7 +124,7 @@
 <Modal
   bind:this={modal}
   title="Pair a device"
-  subtitle="A one-time USB setup — after it, the device is reachable over Wi-Fi"
+  subtitle="A one-time USB setup. After it, the device is reachable over Wi-Fi"
   closable
   size="medium"
   {onclose}
@@ -132,7 +132,7 @@
   <div class="mt-4 flex flex-col gap-4">
     {#if backendOffline}
       <Alert tone="error" icon="offline">
-        AirVault can't be reached right now — the wizard will start automatically once the daemon is back.
+        AirVault can't be reached right now. The wizard will start automatically once the daemon is back.
       </Alert>
     {:else if loadError}
       <Alert tone="error">
@@ -166,7 +166,7 @@
             <div>
               <h4 class="text-lg font-semibold">Plug the device into this server</h4>
               <p class="mt-1 text-sm text-base-content/60">
-                iOS requires a cable for the first handshake — this is the only time you'll need one
+                iOS requires a cable for the first handshake. This is the only time you'll need one
               </p>
             </div>
 
@@ -179,12 +179,12 @@
                 <Alert tone="info" icon="info" class="text-sm">
                   <span class="font-medium">{pairedOnUsb[0].name}</span>
                   {pairedOnUsb.length > 1 ? ` and ${pairedOnUsb.length - 1} more are` : ' is'} already
-                  paired — manage it from the device list. Only new devices show up here.
+                  paired. Manage it from the device list. Only new devices show up here.
                 </Alert>
               {/if}
               <ul class="ml-4 list-disc space-y-1.5 text-sm text-base-content/60 marker:text-base-content/50">
                 <li>Use a data-capable cable, not a charge-only one.</li>
-                <li>Unlock the device — locked devices may not show up.</li>
+                <li>Unlock the device. Locked devices may not show up.</li>
                 <li>Try another USB port if nothing appears.</li>
               </ul>
             {:else if usbDevices.length === 1}
@@ -198,7 +198,7 @@
               </div>
             {:else}
               <div>
-                <p class="mb-2 text-sm font-medium">Several devices detected — pick the one to pair:</p>
+                <p class="mb-2 text-sm font-medium">Several devices detected. Pick the one to pair</p>
                 <div class="flex flex-col gap-2">
                   {#each usbDevices as d (d.udid)}
                     <label
@@ -251,12 +251,12 @@
               </div>
             {:else if trust.kind === 'locked'}
               <Alert tone="warning" icon="lock" title={`Unlock the ${noun}`}>
-                The Trust prompt appears right after you unlock it — this screen advances automatically.
+                The Trust prompt appears right after you unlock it, and this screen advances automatically.
               </Alert>
             {:else if trust.kind === 'denied'}
               <Alert tone="warning" title={`“Don't Trust” was tapped on the ${noun}`}>
                 iOS won't ask again on this connection. <span class="font-medium">Unplug the USB
-                cable and plug it back in</span> — the Trust prompt reappears and pairing
+                cable and plug it back in</span>. The Trust prompt reappears and pairing
                 continues here automatically.
               </Alert>
               <div>
@@ -284,7 +284,7 @@
               <h4 class="text-lg font-semibold">Paired!</h4>
               <p class="mx-auto mt-1 max-w-md text-sm text-base-content/60">
                 <span class="font-medium text-base-content">{selectedName}</span> is connected to
-                AirVault — you can unplug the cable
+                AirVault. You can unplug the cable
               </p>
             </div>
             <div class="mt-1 flex flex-wrap justify-center gap-2">

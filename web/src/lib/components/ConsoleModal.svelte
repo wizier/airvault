@@ -256,8 +256,8 @@
 
   <p class="text-xs text-base-content/40">
     {#if filtered}
-      {visible.length.toLocaleString()} of {lines.length.toLocaleString()} buffered records match —
-      matching records are kept longest, the rest are dropped first.
+      {visible.length.toLocaleString()} of {lines.length.toLocaleString()} buffered records match.
+      Matching records are kept longest, the rest are dropped first.
     {:else}
       Keeps the last {MAX_LINES.toLocaleString()} records; older output is dropped.
     {/if}

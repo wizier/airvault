@@ -30,9 +30,9 @@
   const tooNew = $derived(newerIOS(point.iosVersion, device.iosVersion));
   const damage = $derived(
     point.damage === 'manifest_unreadable'
-      ? 'Damaged: its list of files no longer reads. It can only be deleted'
+      ? 'Damaged, its list of files no longer reads. It can only be deleted'
       : point.damage
-        ? `Damaged: ${point.damagedFiles ?? 0} of its files no longer read from disk. It can only be deleted`
+        ? `Damaged, ${point.damagedFiles ?? 0} of its files no longer read from disk. It can only be deleted`
         : null,
   );
   const items = $derived([
@@ -41,7 +41,7 @@
       label: `Restore to this ${noun}…`,
       onclick: onrestore,
       blocked: damage ?? blockedReason(device, live),
-      title: tooNew ? `Newer than ${os} ${device.iosVersion} on the ${noun}: update it to restore` : undefined,
+      title: tooNew ? `Newer than ${os} ${device.iosVersion} on the ${noun}. Update it to restore` : undefined,
     },
     {
       icon: 'download' as const,

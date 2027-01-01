@@ -110,7 +110,7 @@ func (s *Service) executeTrustFlow(app context.Context, runID, udid string) erro
 			return fmt.Errorf("pairing was denied on the phone")
 		}
 		if !sleepContext(ctx, 1500*time.Millisecond) {
-			reason := "pairing timed out — start it again when the phone is ready"
+			reason := "pairing timed out, start it again when the phone is ready"
 			errorCode := domain.CodePairingTimeout
 			if app.Err() != nil {
 				reason = "pairing cancelled"

@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "description": "AirVault web UI — a homelab dashboard for wireless iPhone backups to a NAS.",
+  "description": "AirVault web UI, a homelab dashboard for wireless iPhone backups to a NAS.",
   "scripts": {
     "dev": "vite",
     "build": "vite build",

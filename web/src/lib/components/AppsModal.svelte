@@ -168,7 +168,7 @@
         </div>
         <ProgressBar
           value={installIndeterminate ? null : installPct}
-          label={installIndeterminate ? `${installStage} application` : `${installStage} application: ${installPct}%`}
+          label={installIndeterminate ? `${installStage} application` : `${installStage} application, ${installPct}%`}
           class="w-full"
         />
       </div>
@@ -272,7 +272,7 @@
 {#if filesApp && filesSource}
   <FileBrowser
     source={filesSource}
-    title={`Files — ${filesApp.name}`}
+    title={`Files of ${filesApp.name}`}
     subtitle="The app's Documents folder on the device"
     rootLabel="Documents"
     onclose={() => (filesApp = null)}

@@ -122,7 +122,7 @@
 
 {#if open}
   {@const view = {
-    title: `${COMPONENTS[open].title} — backup of ${device.name}`,
+    title: `${COMPONENTS[open].title} in the backup of ${device.name}`,
     subtitle: created,
     onclose: () => (open = null),
   }}

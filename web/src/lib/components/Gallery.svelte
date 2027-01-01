@@ -459,9 +459,9 @@
               {#if a.missing}
                 The original is only in iCloud; this backup keeps just the thumbnail.
               {:else if a.kind === 'video'}
-                This video can't play in the browser — Save it to watch.
+                This video can't play in the browser. Save it to watch.
               {:else}
-                Couldn't render a preview — Save the original.
+                Couldn't render a preview. Save the original.
               {/if}
             </p>
           </div>
