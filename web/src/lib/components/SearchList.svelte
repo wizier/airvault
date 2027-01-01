@@ -94,11 +94,11 @@
   class="gap-3"
   {onclose}
 >
-  <div class="flex shrink-0 items-center gap-1">
+  <div class="flex shrink-0 flex-wrap items-center gap-x-1 gap-y-2">
     {#each chips as c, i (c.label)}
       <input type="radio" class="btn btn-xs" name={chipGroup} aria-label={c.label} value={i} bind:group={chip} />
     {/each}
-    <input type="search" class="input input-sm min-w-0 flex-1" {placeholder} bind:value={query} />
+    <input type="search" class="input input-sm min-w-60 flex-1" {placeholder} bind:value={query} />
   </div>
 
   <div class="min-h-0 flex-1 overflow-auto rounded-box bg-base-200">

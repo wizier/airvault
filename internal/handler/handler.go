@@ -77,6 +77,7 @@ func (h *Handler) Router() *echo.Echo {
 	api := e.Group("/api", apiAuthMiddleware(h.auth))
 
 	api.GET("/status", h.status)
+	api.GET("/backup-disk", h.backupDisk)
 	api.GET("/devices", h.listDevices)
 	api.GET("/events", h.streamEvents)
 

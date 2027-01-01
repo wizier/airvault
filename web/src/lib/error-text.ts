@@ -51,13 +51,13 @@ const english = {
 
   device_offline: 'The device is offline',
   device_never_came_online:
-    'The device never came online — wake it or connect it by USB, then back up again',
+    'The device never came online. Wake it or connect it by USB, then back up again',
   device_locked: 'Unlock the device and try again',
   backup_not_confirmed:
-    "The device didn't confirm the backup — enter the passcode on the device when it asks (the prompt closes after about a minute)",
+    "The device didn't confirm the backup. Enter the passcode on the device when it asks (the prompt closes after about a minute)",
   find_my_enabled: 'Turn off Find My on the device, then try again',
-  activation_lock: 'Activation Lock is on — sign out of the linked Apple Account on this device, then restore again',
-  activation_failed: 'Could not activate the device with Apple — check the server internet access and try again',
+  activation_lock: 'Activation Lock is on. Sign out of the linked Apple Account on this device, then restore again',
+  activation_failed: 'Could not activate the device with Apple. Check the server internet access and try again',
   device_timeout: 'The device did not respond in time',
   device_storage_full: 'The device is out of storage; free up space on it and try again',
   device_connection_interrupted: 'The connection to the device was interrupted; reconnect it and try again',

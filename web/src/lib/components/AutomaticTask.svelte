@@ -1,5 +1,5 @@
 <script lang="ts">
-  // One task of the automatic-tasks window: its switch, and its settings while on.
+  // The body of an automatic task's window: its switch, and its settings while on.
   import type { Snippet } from 'svelte';
 
   let {
@@ -13,19 +13,16 @@
     hint: string;
     on: boolean;
     disabled: boolean;
+    /** Rows of a list. */
     children: Snippet;
   } = $props();
 </script>
 
-<section class="flex flex-col gap-3 rounded-box bg-base-200 p-3">
-  <label class="label cursor-pointer items-start gap-3">
-    <input type="checkbox" class="checkbox checkbox-sm mt-0.5" bind:checked={on} {disabled} />
-    <span class="whitespace-normal text-sm leading-snug">
-      <span class="font-medium text-base-content">{title}</span>
-      <span class="mt-0.5 block text-xs text-base-content/60">{hint}</span>
-    </span>
-  </label>
-  {#if on}
-    <div class="flex flex-col gap-3 pl-8 text-sm">{@render children()}</div>
-  {/if}
-</section>
+<label class="flex min-h-14 cursor-pointer items-center justify-between gap-4 rounded-box bg-base-200 px-4 py-2">
+  <span class="font-medium">{title}</span>
+  <input type="checkbox" role="switch" class="toggle" bind:checked={on} {disabled} />
+</label>
+<p class="mt-2 px-4 text-sm text-pretty text-base-content/60">{hint}</p>
+{#if on}
+  <div class="mt-5 divide-y divide-base-300/60 rounded-box bg-base-200">{@render children()}</div>
+{/if}

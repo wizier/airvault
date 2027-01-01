@@ -5,13 +5,16 @@
   import type { Snippet } from 'svelte';
   import Icon from './Icon.svelte';
 
-  // Beyond daisyUI's own dialog, a column: medium grows with what it shows,
-  // tall stays as high while a list loads and scrolls, wide is for a chat,
-  // photos or a log.
+  // Without a size it asks a question, and medium grows with a form, both in the
+  // middle. What is for looking through is a panel on the side, as high as the
+  // page whatever it has loaded: tall for a list, wide for a chat, photos or a
+  // log; one opened from another covers it.
+  const SHEET =
+    'flex h-dvh w-full flex-col max-sm:rounded-none sm:my-3 sm:mr-1 sm:h-[calc(100dvh-1.5rem)] sm:rounded-[2rem] sm:p-8';
   const SIZES = {
-    medium: 'flex max-h-[85vh] max-w-2xl flex-col',
-    tall: 'flex h-[85vh] max-w-2xl flex-col',
-    wide: 'flex h-[90vh] w-11/12 max-w-5xl flex-col',
+    medium: 'flex max-h-[88dvh] max-w-2xl flex-col',
+    tall: `${SHEET} max-w-xl`,
+    wide: `${SHEET} max-w-5xl`,
   };
 
   let {
@@ -64,7 +67,7 @@
 </script>
 
 <dialog
-  class="modal"
+  class={`modal ${size === 'tall' || size === 'wide' ? 'modal-end' : 'max-sm:modal-bottom'}`}
   bind:this={dialog}
   {@attach (d) => d.showModal()}
   oncancel={cancel}
@@ -76,7 +79,7 @@
         <div class="flex min-w-0 items-center gap-3">
           {@render leading?.()}
           <div class="min-w-0">
-            <h3 class="flex items-center gap-2 text-lg font-bold">
+            <h3 class="flex items-center gap-2 text-xl font-semibold tracking-tight">
               {#if heading}{@render heading()}{:else}{title}{/if}
             </h3>
             {#if subtitle}

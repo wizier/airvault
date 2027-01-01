@@ -56,7 +56,7 @@ Open `http://<server>:8080` and sign in with the token from `docker logs airvaul
 Plug the device into the server and press **Pair device**.
 
 > [!WARNING]
-> Don't expose AirVault to the internet: it holds full copies of your devices.
+> Don't expose AirVault to the internet. It holds full copies of your devices.
 
 ## Volumes
 
@@ -76,7 +76,7 @@ Nothing else needs to persist.
 | `AIRVAULT_LOG_LEVEL` | `info` | `debug` / `info` / `warn` / `error` |
 | `AIRVAULT_MUX_LOG_LEVEL` | `warn` | Log level of usbmuxd and netmuxd; `debug` / `trace` for pairing and Wi-Fi issues |
 | `TZ` | `Etc/UTC` | Timezone for log timestamps, downloaded backup names and the windows of automatic tasks |
-| `PUID` / `PGID` | *(unset — run as root)* | Backups and settings are written as this uid:gid (`99`/`100` on Unraid; `id` shows yours) |
+| `PUID` / `PGID` | *(unset, run as root)* | Backups and settings are written as this uid:gid (`99`/`100` on Unraid; `id` shows yours) |
 | `UMASK` | *(unset)* | Permission mask for files the container creates |
 
 Paths can be overridden with `AIRVAULT_CONFIG_DIR`, `AIRVAULT_BACKUP_DIR` and
@@ -102,4 +102,4 @@ binary is pure Go (`CGO_ENABLED=0`).
 
 ## License
 
-GNU General Public License v3.0 or later — see [LICENSE](LICENSE).
+GNU General Public License v3.0 or later, see [LICENSE](LICENSE).

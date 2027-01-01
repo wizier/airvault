@@ -61,6 +61,9 @@ func New(app context.Context, store *storage.Store, eng *engine.Engine,
 
 func (s *Service) Ping(ctx context.Context) error { return s.store.Ping(ctx) }
 
+// BackupDisk is what the volume the backups are on has free, and its size.
+func (s *Service) BackupDisk() (free, total uint64, err error) { return s.library.Space() }
+
 // Wait reports whether it is safe to close shared storage: false means device
 // work is still running, so the DB must not be explicitly closed.
 func (s *Service) Wait(timeout time.Duration) bool {

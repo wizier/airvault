@@ -15,6 +15,7 @@
 
   let { device, mode, onclose }: {
     device: Device;
+    /** Where it opens: changing the password leads on to turning it off. */
     mode: PasswordMode;
     onclose: () => void;
   } = $props();
@@ -107,6 +108,20 @@
       <PasswordField label="Confirm new password" bind:value={confirmPw} autocomplete="new-password" disabled={submit.busy} />
     {/if}
   </div>
+
+  {#if mode === 'change'}
+    <button
+      type="button"
+      class="btn mt-3 -ml-3 btn-ghost btn-sm"
+      disabled={submit.busy}
+      onclick={() => {
+        mode = 'disable';
+        submit.code = null;
+      }}
+    >
+      Turn off encryption…
+    </button>
+  {/if}
 
   {#if submit.busy}
     <div class="mt-4 flex items-start gap-3 rounded-box bg-base-200 p-4">

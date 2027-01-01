@@ -4,7 +4,7 @@
   import { batteryResources } from '../stores.svelte';
   import Icon from './Icon.svelte';
 
-  let { device, badge = false }: { device: Device; badge?: boolean } = $props();
+  let { device }: { device: Device } = $props();
   const res = $derived(batteryResources.for(device.udid));
   const battery = $derived(batteryUi(res.data));
   // A boolean, so a device list refresh (a new device object) never restarts
@@ -27,10 +27,7 @@
 </script>
 
 {#if battery && online}
-  <span
-    class={`${badge ? 'badge badge-sm badge-ghost' : 'flex'} items-center gap-1 whitespace-nowrap font-medium tabular-nums ${battery.cls}`}
-    title={battery.title}
-  >
+  <span class={`flex shrink-0 items-center gap-1.5 tabular-nums ${battery.cls}`} title={battery.title}>
     <Icon name={battery.icon} size={15} stroke={2} />
     {battery.label}
   </span>

@@ -165,7 +165,7 @@
         className="mt-3"
         label="Backup password"
         bind:value={password}
-        placeholder="Required — the backup is encrypted"
+        placeholder="Required, the backup is encrypted"
         disabled={submit.busy}
         error={wrongPassword ? 'That password does not unlock the selected backup. Try again.' : null}
         focus={wrongPassword}
@@ -184,7 +184,7 @@
       <div class="mt-2 rounded-box bg-base-200 p-3 text-xs text-base-content/70">
         <p class="font-medium text-base-content/80">Moving to this {noun}</p>
         <p class="mt-1">
-          A new {noun} can be paired right from the setup assistant — on the
+          A new {noun} can be paired right from the setup assistant. On the
           “Apps &amp; Data” screen, choose “Restore from Mac or PC” and connect
           the cable
         </p>
@@ -193,21 +193,21 @@
 
     {#if device.activationState === 'Unactivated'}
       <Alert tone="warning" class="mt-3 text-sm">
-        This {noun} isn't activated yet — it will be activated as the first step
+        This {noun} isn't activated yet. It will be activated as the first step
       </Alert>
     {/if}
 
     {#if versionBlocked}
       <Alert tone="error" class="mt-3 text-sm">
         This backup was made on iOS {sel?.iosVersion}, newer than the {noun}'s iOS
-        {device.iosVersion} — update the {noun} first.
+        {device.iosVersion}. Update the {noun} first.
       </Alert>
     {/if}
 
     {#if spaceShort && sel}
       <Alert tone="error" class="mt-3 text-sm">
         The backup ({formatBytes(sel.sizeBytes)}) is larger than the {noun}'s total storage
-        ({formatBytes(capacityBytes)}) — the restore will not fit on this {noun}.
+        ({formatBytes(capacityBytes)}). The restore will not fit on this {noun}.
       </Alert>
     {/if}
 

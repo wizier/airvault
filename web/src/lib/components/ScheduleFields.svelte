@@ -54,26 +54,26 @@
   } = $props();
 </script>
 
-<label class="flex flex-wrap items-center gap-x-2 gap-y-1">
+<label class="flex min-h-14 items-center justify-between gap-4 px-4 py-2">
   <span>How often</span>
-  <select class="select select-sm w-44" bind:value={form.everyDays} {disabled}>
+  <select class="select w-40" bind:value={form.everyDays} {disabled}>
     {#each presets as days (days)}
       <option value={days}>{labels[days]}</option>
     {/each}
   </select>
 </label>
 
-<div class="flex flex-col gap-2">
-  <label class="label cursor-pointer gap-2 text-sm text-base-content">
-    <input type="checkbox" class="checkbox checkbox-sm" bind:checked={form.windowOn} {disabled} />
-    <span>Only between</span>
+<div class="px-4 py-2">
+  <label class="flex min-h-10 cursor-pointer items-center justify-between gap-4">
+    <span>Only at certain hours</span>
+    <input type="checkbox" role="switch" class="toggle" bind:checked={form.windowOn} {disabled} />
   </label>
   {#if form.windowOn}
-    <div class="flex items-center gap-2">
-      <input type="time" class="input input-sm w-32" bind:value={form.start} {disabled} aria-label="From" />
+    <div class="mt-2 flex items-center gap-2">
+      <input type="time" class="input min-w-0 flex-1" bind:value={form.start} {disabled} aria-label="From" />
       <span class="text-base-content/60">–</span>
-      <input type="time" class="input input-sm w-32" bind:value={form.end} {disabled} aria-label="Until" />
+      <input type="time" class="input min-w-0 flex-1" bind:value={form.end} {disabled} aria-label="Until" />
     </div>
-    <p class="text-xs text-base-content/60">Server time ({timeZone}); the window may cross midnight</p>
+    <p class="mt-2 mb-1 text-sm text-base-content/60">Server time ({timeZone}); the window may cross midnight</p>
   {/if}
 </div>

@@ -83,7 +83,7 @@
     <span class="min-w-0 flex-1">
       <span class="block truncate font-medium">{chat.title}</span>
       <span class="block truncate text-xs text-base-content/60">
-        {message.fromMe ? 'You: ' : ''}<Marked text={message.text ?? ''} {term} clipped />
+        {#if message.fromMe}<span class="font-medium">You</span>{' '}{/if}<Marked text={message.text ?? ''} {term} clipped />
       </span>
     </span>
     <span class="shrink-0 text-xs text-base-content/50">{formatDateTime(message.time)}</span>

@@ -80,7 +80,7 @@ func (s *Service) executeBackup(run *runReservation, device *model.Device) (runO
 			return runOutcome{}, err
 		}
 		return runOutcome{errorCode: domain.CodeDeviceNeverCameOnline},
-			errors.New("backup: the phone didn't come online — make sure it's on Wi-Fi and awake")
+			errors.New("backup: the phone didn't come online, make sure it's on Wi-Fi and awake")
 	}
 	s.runs.setStage(run, StagePreparing)
 

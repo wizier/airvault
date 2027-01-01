@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "description": "AirVault web UI — a homelab dashboard for wireless iPhone backups to a NAS.",
+  "description": "AirVault web UI, a homelab dashboard for wireless iPhone backups to a NAS.",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
@@ -21,6 +21,7 @@
     "vite": "^8.4.2"
   },
   "dependencies": {
+    "@fontsource-variable/geist": "^6.0.2",
     "@lucide/svelte": "^1.89.0",
     "svelte-spa-router": "^5.1.1"
   }

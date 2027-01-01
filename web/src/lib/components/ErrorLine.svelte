@@ -19,8 +19,8 @@
 {#if error && variant === 'alert'}
   <Alert tone="error" class={className}>{error}</Alert>
 {:else if error}
-  <p class={`${className} flex items-center gap-1.5 text-error ${size === 'xs' ? 'text-xs' : 'text-sm'}`}>
-    <Icon name="alert" size={size === 'xs' ? 13 : 14} stroke={2} />
+  <p class={`${className} flex items-start gap-1.5 text-error ${size === 'xs' ? 'text-xs' : 'text-sm'}`}>
+    <Icon name="alert" size={size === 'xs' ? 13 : 14} stroke={2} class="mt-0.5 shrink-0" />
     {error}
   </p>
 {/if}

@@ -38,6 +38,9 @@ func New(objects *objectstore.Store, catalog *storage.Store, changed func(source
 // Wait returns once background reclamation is over.
 func (l *Library) Wait() { l.wg.Wait() }
 
+// Space is what the volume the backups are on has free, and its size.
+func (l *Library) Space() (free, total uint64, err error) { return l.objects.Space() }
+
 // Summary is each source's restore points, latest backup and footprint, read
 // from the catalog alone.
 func (l *Library) Summary(ctx context.Context) (map[string]storage.SourceSummary, error) {

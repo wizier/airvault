@@ -7,7 +7,7 @@ export function shortUdid(udid: string): string {
 /** Pass the live `$now` store to make the label tick. */
 export function relativeTime(iso: string, now: number = Date.now()): string {
   const then = new Date(iso).getTime();
-  if (Number.isNaN(then)) return '—';
+  if (Number.isNaN(then)) return 'at an unknown time';
 
   const deltaSec = Math.round((now - then) / 1000);
   const past = deltaSec >= 0;
@@ -23,10 +23,11 @@ export function relativeTime(iso: string, now: number = Date.now()): string {
   return past ? `${out} ago` : `in ${out}`;
 }
 
+/** Empty without a date. */
 export function formatDateTime(iso?: string | null): string {
-  if (!iso) return '—';
+  if (!iso) return '';
   const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return '—';
+  if (Number.isNaN(d.getTime())) return '';
   return d.toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
 }
 
@@ -42,7 +43,7 @@ export function formatDate(unixSec?: number): string {
 
 /** Base 1000 matches the sizes iPhone Settings shows. */
 export function formatBytes(n?: number, base: 1000 | 1024 = 1024): string {
-  if (!n || n <= 0) return '—';
+  if (n === undefined || n < 0) return 'Unknown size';
   const units = ['B', 'KB', 'MB', 'GB', 'TB', 'PB'];
   let v = n;
   let i = 0;
@@ -70,10 +71,10 @@ export function formatSpeed(bytesPerSec?: number): string {
 }
 
 export function formatDuration(startIso?: string, endIso?: string): string {
-  if (!startIso || !endIso) return '—';
+  if (!startIso || !endIso) return 'an unknown time';
   const a = new Date(startIso).getTime();
   const b = new Date(endIso).getTime();
-  if (Number.isNaN(a) || Number.isNaN(b) || b < a) return '—';
+  if (Number.isNaN(a) || Number.isNaN(b) || b < a) return 'an unknown time';
   return formatSeconds(Math.round((b - a) / 1000));
 }
 
